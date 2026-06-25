@@ -12,10 +12,16 @@ from database import engine, get_db, Base
 from auth import hash_password, verify_password, create_session_token, get_current_user
 from bind_parser import parse_bind_zone, export_to_bind
 
-# Create DB tables if not exist (precautionary, seed.py will do it too)
-Base.metadata.create_all(bind=engine)
-
 app = FastAPI(title="AWS Route53 Clone API")
+
+@app.on_event("startup")
+def startup_db_setup():
+    from seed import seed_db
+    try:
+        seed_db()
+        print("Startup database check and seeding completed successfully.")
+    except Exception as e:
+        print(f"Error checking/seeding database at startup: {e}")
 
 # Configure CORS
 app.add_middleware(
